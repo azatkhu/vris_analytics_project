@@ -11,7 +11,7 @@ searchBox.addEventListener("input", function() {
         
         if (optionText.includes(text)) {
             option.style.display = "";       
-        } else {~
+        } else {
             option.style.display = "none";   
         }
     }
