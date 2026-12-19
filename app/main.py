@@ -6,6 +6,8 @@ from fastapi.staticfiles import StaticFiles
 from app.routes.algorithms import router as algorithms_router
 from app.routes.auth import router as auth_router
 from app.routes.tables import router as table_router
+from app.routes.customers import router as customers_router 
+from app.routes.etl import router as etl_runs_router   
 from app.seed import init_db
 from app.templates import templates
 
@@ -20,6 +22,8 @@ app.mount("/static", StaticFiles(directory=FOLDER_APP_DIR / "static"), name = "s
 app.include_router(auth_router)
 app.include_router(table_router)
 app.include_router(algorithms_router)
+app.include_router(customers_router)
+app.include_router(etl_runs_router)
 
 @app.exception_handler(401)
 def not_logged_in(request: Request, exc: HTTPException):

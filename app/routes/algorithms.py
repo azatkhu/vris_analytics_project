@@ -105,6 +105,51 @@ def segment_tree_update(
 
     return RedirectResponse(url=f"/segment_tree?left={left}&right={right}", status_code=303)
 
+top_k_sales_cache = None
+
+
+def get_sales_records_for_top_k(db: Session):
+    global top_k_sales_cache
+
+    if top_k_sales_cache is None:
+        stmt = (
+            select(
+                SalesOverview.transaction_id,
+                SalesOverview.transaction_date,
+                SalesOverview.product_name,
+                SalesOverview.quantity,
+                SalesOverview.total_amount,
+                SalesOverview.gross_profit,
+            )
+            .where(
+                SalesOverview.quantity.is_not(None),
+                SalesOverview.total_amount.is_not(None),
+                SalesOverview.gross_profit.is_not(None),
+            )
+            .limit(10000)
+        )
+        rows = db.execute(stmt).all()
+        top_k_sales_cache = [
+            {
+                "transaction_id": row.transaction_id,
+                "transaction_date": row.transaction_date,
+                "product_name": row.product_name,
+                "quantity": row.quantity,
+                "total_amount": row.total_amount,
+                "gross_profit": row.gross_profit,
+            }
+            for row in rows
+        ]
+
+    return top_k_sales_cache
+
+
+allowed_rows = {
+    "gross_profit": "Чистая прибыль (gross_profit)",
+    "total_amount": "Сумма чека (total_amount)",
+    "quantity": "Количество товаров (quantity)",
+}
+
 @router.get("/top_k_heap", response_class=HTMLResponse)
 def top_k_heap_page(
     request: Request,
@@ -113,7 +158,7 @@ def top_k_heap_page(
     metric: str = "gross_profit",
     k: int = 10,
 ):
-    transactions = get_sales_records_for_isolation_forest(db)
+    transactions = get_sales_records_for_top_k(db)
     top_transactions = []
     chart_data = {"labels": [], "values": []}
     error = None

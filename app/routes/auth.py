@@ -65,7 +65,7 @@ def registration_page(
 @router.post("/api/registration", response_class=RedirectResponse)
 def registration(
     username: str = Form(),
-    password: str = Form().
+    password: str = Form(),
     db: Session = Depends(get_db),
 ):
 
@@ -73,16 +73,16 @@ def registration(
     if len(username) < 3 or len(password) < 5:
         return RedirectResponse(url = "/registration?error=short", status_code = 302)
 
-    user_exists = db.scalar(select(Users).where(Users.username=username))
+    user_exists = db.scalar(select(Users).where(Users.username==username))
     if user_exists is not None:
         return RedirectResponse(url = "/registration?error=already_exists", status_code = 302)
 
-    new_user = User(username=username, password=hash_password(password), role="user")
+    new_user = Users(username=username, password=hash_password(password), role="user")
     db.add(new_user)
     db.commit()
 
     response = RedirectResponse(url = "/homepage", status_code = 302)
-    login_user(db, response, user)
+    login_user(db, response, new_user)
     
     return response
     

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Новый покупатель{% endblock %}
+
+{% block content %}
+
+<h1>Новый покупатель</h1>
+<form id="customer-form" novalidate>
+    <label>ID покупателя: <input type="text" name="customer_id" required></label><br><br>
+    <label>Возраст: <input type="number" name="customer_age" min="1" max="120"></label><br><br>
+    <label>Город: <input type="text" name="customer_city"></label><br><br>
+    <label>Доход: <input type="number" step="0.01" name="customer_income"></label><br><br>
+    <label>Уровень карты: <input type="text" name="membership_tier"></label><br><br>
+    <button type="submit">Создать</button>
+</form>
+<div id="customer-message"></div>
+<br><a href="/customers">Назад к списку</a>
+
+<script>
+const form = document.getElementById("customer-form");
+const msg = document.getElementById("customer-message");
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const data = {
+        customer_id: form.elements.customer_id.value.trim(),
+        customer_age: form.elements.customer_age.value ? Number(form.elements.customer_age.value) : null,
+        customer_city: form.elements.customer_city.value.trim() || null,
+        customer_income: form.elements.customer_income.value ? Number(form.elements.customer_income.value) : null,
+        membership_tier: form.elements.membership_tier.value.trim() || null,
+    };
+
+    try {
+        const res = await fetch("/api/customers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+        });
+        const body = await res.json();
+        if (res.ok) {
+            msg.className = "success";
+            msg.textContent = `Покупатель ${body.customer_id} успешно создан!`;
+            form.reset();
+        } else {
+            msg.className = "error";
+            msg.textContent = typeof body.detail === "string"
+                ? body.detail
+                : "Ошибка валидации: проверьте введённые поля.";
+        }
+    } catch {
+        msg.className = "error";
+        msg.textContent = "Ошибка соединения с сервером.";
+    }
+});
+</script>
+{% endblock %}

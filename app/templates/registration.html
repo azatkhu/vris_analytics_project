@@ -7,7 +7,7 @@
 
 {% if error == "short" %}
     <p class="error">Логин должен содержать хотя бы 3 символа, пароль должен содержать хотя бы 5 симолов.</p>
-{% elif error == already_exists %}
+{% elif error == "already_exists" %}
     <p class="error">Пользователь с таким именем уже существует.</p>
 {% endif %}
 

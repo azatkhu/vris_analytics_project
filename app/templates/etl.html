@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузка CSV (ETL){% endblock %}
+
+{% block content %}
+<h1>Загрузка CSV-файла</h1>
+
+{% if msg == "uploaded" %}
+    <p class="success">Файл успешно загружен и обработан.</p>
+{% endif %}
+
+{% if error == "notcsv" %}
+    <p class="error">Нужен файл с расширением .csv.</p>
+{% elif error == "big" %}
+    <p class="error">Файл слишком большой - максимум 2 МБ.</p>
+{% elif error == "parse" %}
+    <p class="error"> Ошибка при разборе CSV-файла.</p>
+{% endif %}
+
+<form action="/etl/upload" method="post" enctype="multipart/form-data">
+    <p>Ожидаемые колонки CSV: customer_id, customer_age, customer_city</p>
+    <input type="file" name="file" accept=".csv,text/csv" required><br><br>
+    <button type="submit">Загрузить и импортировать</button>
+</form>
+
+<h2>История загрузок</h2>
+{% if runs %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Файл</th>
+                <th>Статус</th>
+                <th>Начало</th>
+                <th>Конец</th>
+                <th>Всего строк</th>
+                <th>Отклонено</th>
+                <th>Кто запустил</th>
+                <th>Ошибка</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in runs %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.source_filename }}</td>
+                    <td>{{ r.status }}</td>
+                    <td>{{ r.started_at.strftime("%H:%M:%S") }}</td>
+                    <td>{{ r.finished_at.strftime("%H:%M:%S") if r.finished_at else "—" }}</td>
+                    <td>{{ r.rows_extracted }}</td>
+                    <td>{{ r.rows_rejected }}</td>
+                    <td>{{ r.started_by.username if r.started_by else "—" }}</td>
+                    <td>{{ r.error or "—" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Загрузок пока не было.</p>
+{% endif %}
+
+<br>
+<a href="/homepage">На главную страницу</a>
+{% endblock %}

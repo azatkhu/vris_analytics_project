@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование {{ customer.customer_id }}{% endblock %}
+
+{% block content %}
+<h1>Редактирование покупателя {{ customer.customer_id }}</h1>
+
+<form action="/customers/{{ customer.customer_id }}/edit" method="post">
+    <label>Возраст:
+        <input type="number" name="customer_age" min="1" max="120" value="{{ customer.customer_age if customer.customer_age is not none else '' }}">
+    </label><br><br>
+
+    <label>Город:
+        <input type="text" name="customer_city" value="{{ customer.customer_city or '' }}">
+    </label><br><br>
+
+    <label>Доход:
+        <input type="number" step="0.01" min="0" name="customer_income" value="{{ customer.customer_income if customer.customer_income is not none else '' }}">
+    </label><br><br>
+
+    <label>Уровень карты:
+        <input type="text" name="membership_tier" value="{{ customer.membership_tier or '' }}">
+    </label><br><br>
+
+    <button type="submit">Сохранить</button>
+</form>
+
+<a href="/customers/{{ customer.customer_id }}">Отмена</a>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Покупатель {{ customer.customer_id }}{% endblock %}
+
+{% block content %}
+<h1>Покупатель {{ customer.customer_id }}</h1>
+
+<table class="table">
+    <tr><th>Поле</th><th>Значение</th></tr>
+    <tr><td>ID</td><td>{{ customer.customer_id }}</td></tr>
+    <tr><td>Возраст</td><td>{{ customer.customer_age if customer.customer_age is not none else "—" }}</td></tr>
+    <tr><td>Пол</td><td>{{ customer.customer_gender or "—" }}</td></tr>
+    <tr><td>Город</td><td>{{ customer.customer_city or "—" }}</td></tr>
+    <tr><td>Регион</td><td>{{ customer.customer_region or "—" }}</td></tr>
+    <tr><td>Доход</td><td>{{ customer.customer_income if customer.customer_income is not none else "—" }}</td></tr>
+    <tr><td>Уровень карты</td><td>{{ customer.membership_tier or "—" }}</td></tr>
+</table>
+
+<nav>
+    <a href="/customers">К списку покупателей</a>
+    {% if user and user.role in ["moderator", "admin"] %}
+        <a href="/customers/{{ customer.customer_id }}/edit">Редактировать</a>
+    {% endif %}
+    {% if user and user.role == "admin" %}
+        <form action="/customers/{{ customer.customer_id }}/delete" method="post" style="display:inline; padding:0; border:none; box-shadow:none; background:none;">
+            <button type= "submit" onclick = "return confirm('Удалить покупателя?')"> Удалить </button>
+        </form>
+    {% endif %}
+    
+</nav>
+{% endblock %}
